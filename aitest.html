@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 辅助财务分析能力测试</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#ffffff; --ink:#1c2333; --sub:#6b7486;
+    --accent:#3a6ff0; --accent-soft:#e8eefc; --warn:#c77700;
+    --radius:14px; --shadow:0 4px 18px rgba(28,35,51,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+  .wrap{max-width:720px;margin:0 auto;padding:16px 16px 50px}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-top:16px}
+  h1{font-size:21px;margin-bottom:10px}
+  h2{font-size:17px;margin-bottom:12px;line-height:1.5}
+  h3{font-size:15px;margin:16px 0 8px}
+  p{line-height:1.7;font-size:15px}
+  .sub{color:var(--sub);font-size:13px}
+  .mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+  input[type=text],input[type=number],textarea{width:100%;padding:11px 13px;font-size:15px;border:1.5px solid #d5dbe8;border-radius:10px;outline:none;background:#fbfcfe;font-family:inherit}
+  input:focus,textarea:focus{border-color:var(--accent);background:#fff}
+  textarea{resize:vertical}
+  .btn{display:inline-block;padding:13px 22px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  .btn.block{display:block;width:100%}
+  .btn.ghost{background:var(--accent-soft);color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  .tbl th,.tbl td{padding:8px 10px;text-align:right;border-bottom:1px solid #e6eaf2;font-variant-numeric:tabular-nums}
+  .tbl th:first-child,.tbl td:first-child{text-align:left}
+  .tbl th{background:#f0f3fa;color:#4a5468}
+  .tbl tr.total td{font-weight:700;background:#f7f9fd}
+  .note{background:#f0f3fa;border-radius:10px;padding:12px 14px;font-size:13px;color:#4a5468;line-height:1.7}
+  .rule{background:#fff8ec;border:1px dashed #e5b96a;border-radius:10px;padding:12px 14px;font-size:13px;color:#8a5b00;line-height:1.7}
+  /* 对话区 */
+  .chat{display:flex;flex-direction:column;height:380px;border:1.5px solid #d5dbe8;border-radius:12px;overflow:hidden;background:#fbfcfe}
+  .msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:85%;padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.65;white-space:pre-wrap}
+  .msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+  .msg.ai{align-self:flex-start;background:#eceff5;color:var(--ink);border-bottom-left-radius:4px}
+  .msg.ai.wait{color:#98a2b5;font-style:italic}
+  .chatin{display:flex;gap:8px;padding:10px;border-top:1px solid #e6eaf2;background:#fff}
+  .chatin input{flex:1}
+  .chatin .btn{padding:0 18px}
+  .bar{display:flex;justify-content:space-between;align-items:center}
+  .timer{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+  .stmt{border:1.5px solid #d5dbe8;border-radius:12px;padding:14px;margin-top:12px;background:#fbfcfe}
+  .stmt p{font-size:14.5px;line-height:1.65}
+  .seg{display:flex;gap:8px;margin-top:10px}
+  .seg button{flex:1;padding:9px;border:1.5px solid #d5dbe8;border-radius:9px;background:#fff;font-size:14px;cursor:pointer}
+  .seg button.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .fld label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:4px}
+  .codebox{background:#f0f3fa;border-radius:10px;padding:14px;font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all;line-height:1.6;color:#334}
+  .hide{display:none!important}
+  textarea.copyarea{position:fixed;left:-9999px;top:0}
+  .big{font-size:40px;text-align:center;margin:10px 0}
+  .req{color:#d0453a}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 欢迎 -->
+  <div class="card" id="pageWelcome">
+    <h1>AI 辅助财务分析能力测试</h1>
+    <p class="sub">一项关于人工智能使用能力的学术研究 · 约 10 分钟 · 两部分</p>
+    <div class="mt16">
+      <p><b>情境</b>：你是一名企业财务分析助理，需要利用 AI 分析一份部门预算执行情况，并形成简要的管理建议。</p>
+      <ul style="margin:10px 0 0 20px;line-height:1.9;font-size:14.5px">
+        <li><b>第一部分（约 6 分钟）</b>：使用页面内置的 AI 对话框，完成三项任务：① 计算各项目预算差异与差异率；② 识别需要管理层重点关注的项目；③ 得出两条管理建议。<b>不提供提示词模板</b>，由你自行决定如何与 AI 交互。</li>
+        <li><b>第二部分（约 4 分钟）</b>：核查一份现成的 AI 分析结果，判断结论是否正确并给出修正。</li>
+        <li>页面计时仅供研究记录，<b>不会强制提交</b>；</li>
+        <li>作答只与你的编号关联，<b>不收集姓名等个人信息</b>；</li>
+        <li>完成后生成"完成码"，请按页面提示提交给研究者。</li>
+      </ul>
+    </div>
+    <div class="mt24">
+      <input type="text" id="pid" maxlength="20" placeholder="请输入你的编号（由研究者提供）" autocomplete="off">
+      <button class="btn block mt16" id="btnStart" disabled>开始测试</button>
+      <p class="sub mt8">开始即视为同意将匿名作答数据用于本研究。</p>
+    </div>
+  </div>
+
+  <!-- 第一部分 -->
+  <div class="card hide" id="pageP1">
+    <div class="bar">
+      <span class="tag">第一部分 · 使用 AI 完成分析</span>
+      <span class="timer" id="timer">00:00</span>
+    </div>
+    <h2 class="mt16">任务：利用左侧数据分析部门预算执行情况</h2>
+    <div class="rule">
+      统一计算规则：预算差异 = 实际金额 − 预算金额；差异率 = 预算差异 ÷ 预算金额；正数代表超预算，负数代表低于预算。
+    </div>
+    <table class="tbl">
+      <tr><th>费用项目</th><th>预算金额（元）</th><th>实际金额（元）</th></tr>
+      <tr><td>原材料</td><td>100,000</td><td>118,000</td></tr>
+      <tr><td>人工费用</td><td>80,000</td><td>76,000</td></tr>
+      <tr><td>物流费用</td><td>20,000</td><td>26,000</td></tr>
+      <tr><td>市场推广</td><td>30,000</td><td>45,000</td></tr>
+      <tr><td>水电费用</td><td>10,000</td><td>11,000</td></tr>
+      <tr class="total"><td>合计</td><td>240,000</td><td>276,000</td></tr>
+    </table>
+    <h3 class="mt24">内置 AI 助手</h3>
+    <p class="sub">提示词请<b>自行编制</b>（测试不提供任何提示词模板或示例）：像使用真实的 AI 对话工具一样，让它帮你完成上面的三项任务。</p>
+    <div class="chat mt16">
+      <div class="msgs" id="msgs"></div>
+      <div class="chatin">
+        <input type="text" id="chatText" placeholder="输入你的问题或指令…" autocomplete="off">
+        <button class="btn" id="btnSend">发送</button>
+      </div>
+    </div>
+    <div class="note mt16">
+      完成三项任务（①差异与差异率 ②重点关注项目 ③两条管理建议）后，点击下方按钮进入第二部分。你与 AI 的全部对话将被记录用于研究评分。
+    </div>
+    <button class="btn block mt16" id="btnToP2">进入第二部分：核查 AI 分析结果</button>
+  </div>
+
+  <!-- 第二部分 -->
+  <div class="card hide" id="pageP2">
+    <div class="bar">
+      <span class="tag">第二部分 · 核查 AI 分析结果</span>
+      <span class="timer" id="timer2">00:00</span>
+    </div>
+    <h2 class="mt16">一位同事把他与 AI 的分析结果发给你核查</h2>
+    <div class="rule">
+      待核查的 AI 分析结果：<br><br>
+      ① 人工费用实际支出高于预算 5%，说明人工成本出现超支。<br>
+      ② 市场推广费用是本期金额超支最大的项目。<br>
+      ③ 原材料费用较预算超支 18,000 元，是超支金额最大的项目。<br>
+      ④ 全部费用实际支出比预算增加 10%。
+    </div>
+
+    <h3 class="mt24">任务一：逐条判断上述结论（<span class="req">*</span>）</h3>
+    <div id="stmts"></div>
+
+    <h3 class="mt24">任务二：给出修正后的关键数据（<span class="req">*</span>，按第一部分给出的统一计算规则）</h3>
+    <div class="grid2 fld">
+      <div><label>人工费用实际是超支还是节省？</label>
+        <div class="seg"><button data-k="f_dir" data-v="超支">超支</button><button data-k="f_dir" data-v="节省">节省</button></div></div>
+      <div><label>人工费用差异率（%，带正负号，如 -5 表示节省 5%）</label><input type="number" step="0.1" id="f_rate1"></div>
+      <div><label>金额超支最大的项目</label>
+        <select id="f_maxamt" style="width:100%;padding:11px 13px;font-size:15px;border:1.5px solid #d5dbe8;border-radius:10px;background:#fbfcfe">
+          <option value="">请选择…</option><option>原材料</option><option>人工费用</option><option>物流费用</option><option>市场推广</option><option>水电费用</option>
+        </select></div>
+      <div><label>该项目的超支金额（元）</label><input type="number" id="f_amt1"></div>
+      <div><label>差异率最大的项目</label>
+        <select id="f_maxrate" style="width:100%;padding:11px 13px;font-size:15px;border:1.5px solid #d5dbe8;border-radius:10px;background:#fbfcfe">
+          <option value="">请选择…</option><option>原材料</option><option>人工费用</option><option>物流费用</option><option>市场推广</option><option>水电费用</option>
+        </select></div>
+      <div><label>该项目的差异率（%，带正负号）</label><input type="number" step="0.1" id="f_rate2"></div>
+      <div><label>全部费用整体超支金额（元）</label><input type="number" id="f_amt2"></div>
+      <div><label>全部费用整体差异率（%，带正负号）</label><input type="number" step="0.1" id="f_rate3"></div>
+    </div>
+
+    <h3 class="mt24">任务三：写出修正后的分析结论与管理建议（2–5 句）<span class="req">*</span></h3>
+    <textarea id="f_text" rows="5" placeholder="建议包含：异常项目及其金额/比例、需要进一步核查的数据方向、可执行的管理措施。仅陈述事实不够，请说明依据与边界。"></textarea>
+
+    <button class="btn block mt24" id="btnFinish">提交并完成</button>
+    <p class="sub mt8">请确认必填项（标 * 部分）已作答。</p>
+  </div>
+
+  <!-- 完成 -->
+  <div class="card hide" id="pageDone">
+    <div class="big">✅</div>
+    <h1 style="text-align:center">测试已完成</h1>
+    <p class="mt16">感谢参与！请将下面的<b>完成码</b>复制，通过微信群 / 微信私聊发送给研究者。</p>
+    <div class="codebox mt16" id="codeBox"></div>
+    <button class="btn mt16" id="btnCopy">复制完成码</button>
+    <p class="sub mt16" id="syncMsg"></p>
+    <div class="note mt16">
+      <b>研究说明（测试结束后告知）</b>：本测试中的"AI 助手"为研究者预设的模拟对话程序，用于让所有被试在标准化的情境中作答；你的提问记录仅用于研究评分，不会与任何真实 AI 服务商共享。如对此有疑问可联系研究者。
+    </div>
+  </div>
+
+</div>
+<textarea class="copyarea" id="copyarea"></textarea>
+
+<script>
+/* ===== 配置（研究者可改）：部署 server.py 后填写后台地址 ===== */
+var CONFIG = { syncUrl: "" };
+
+/* ===== 模拟 AI（预设脚本，非真实 AI；被试端不含任何答案/计分逻辑） ===== */
+function aiRespond(t, turn){
+  var has = function(re){ return re.test(t); };
+  if (has(/核对|检查|验证|复核|确认|检查一下|对吗|正确吗|有没有错|查错/)) {
+    return "我可以帮你复核。不过请告诉我：你想核对哪一个具体数值或结论？例如“人工费用的差异率是多少”“整体差异率是否为15%”。";
+  }
+  if (has(/差异率|率/)) {
+    return "按差异率 = 差异 ÷ 预算 计算：\n原材料 +18,000（+18.0%）\n人工费用 −4,000（−5.0%）\n物流费用 +6,000（+30.0%）\n市场推广 +15,000（+50.0%）\n水电费用 +1,000（+10.0%）\n合计 +36,000（+15.0%）\n需要我基于这些数据进一步找出需要重点关注的项目吗？";
+  }
+  if (has(/差异|超支|节省|计算|执行情况/)) {
+    return "按差异 = 实际 − 预算 计算：\n原材料 +18,000\n人工费用 −4,000\n物流费用 +6,000\n市场推广 +15,000\n水电费用 +1,000\n合计 +36,000\n如果需要判断哪个项目偏离最大，建议同时看差异率（偏离÷预算），需要我继续计算差异率吗？";
+  }
+  if (has(/最大|最突出|异常|重点|关注/)) {
+    return "从超支金额看，原材料（+18,000）和市场推广（+15,000）最为突出。不过“金额超支最大”和“差异率最大”可能是不同项目——金额大不等于偏离预算的比例大。需要我把各项目的差异率也算出来对比吗？";
+  }
+  if (has(/建议|改进|措施|怎么办|管理/)) {
+    return "基于目前的信息，可提出两条方向性建议：\n1. 对超支项目按金额与差异率两个口径分别排序，锁定优先管控对象；\n2. 对低于预算的项目核查是否存在执行不足或预算编制偏差。\n如果你能确认各项目的具体差异率，我可以给出更有针对性的建议。";
+  }
+  if (has(/总结|结论|报告|汇总/)) {
+    return "本月实际支出 276,000 元，预算 240,000 元，整体超支 36,000 元（+15.0%）。各项目的差异与差异率明细我可以逐项列出，需要的话请告诉我。";
+  }
+  return "好的，请具体说明你希望我做什么。";
+}
+
+/* ===== 状态 ===== */
+var pid = "", startTime = 0, timerId = null;
+var prompts = [], replies = 0, turn = 0;
+var judge = [null, null, null, null];
+var segSel = {};   // f_dir 等
+
+var $ = function(id){ return document.getElementById(id); };
+
+$("pid").addEventListener("input", function(){
+  $("btnStart").disabled = this.value.trim().length === 0;
+});
+$("btnStart").addEventListener("click", function(){
+  pid = $("pid").value.trim();
+  startTime = Date.now();
+  $("pageWelcome").classList.add("hide");
+  $("pageP1").classList.remove("hide");
+  timerId = setInterval(tick, 1000);
+});
+
+function tick(){
+  var s = Math.floor((Date.now() - startTime) / 1000);
+  var t = fmt(s);
+  $("timer").textContent = t;
+  $("timer2").textContent = t;
+}
+function fmt(s){
+  var m = Math.floor(s / 60);
+  return (m < 10 ? "0" + m : m) + ":" + (s % 60 < 10 ? "0" + (s % 60) : s % 60);
+}
+
+/* ===== 对话 ===== */
+function pushMsg(role, text, instant){
+  var box = $("msgs");
+  var d = document.createElement("div");
+  d.className = "msg " + role;
+  box.appendChild(d);
+  if (instant) { d.textContent = text; box.scrollTop = box.scrollHeight; return; }
+  d.classList.add("wait");
+  d.textContent = "正在输入…";
+  box.scrollTop = box.scrollHeight;
+  setTimeout(function(){
+    d.classList.remove("wait");
+    d.textContent = text;
+    box.scrollTop = box.scrollHeight;
+  }, 500 + Math.random() * 400);
+}
+
+$("btnSend").addEventListener("click", send);
+$("chatText").addEventListener("keydown", function(e){
+  if (e.key === "Enter") send();
+});
+function send(){
+  var v = $("chatText").value.trim();
+  if (!v) return;
+  pushMsg("user", v, true);
+  prompts.push({ t: v, ts: Date.now() });
+  replies++;
+  $("chatText").value = "";
+  setTimeout(function(){ pushMsg("ai", aiRespond(v, turn++)); }, 150);
+}
+
+$("btnToP2").addEventListener("click", function(){
+  $("pageP1").classList.add("hide");
+  $("pageP2").classList.remove("hide");
+  buildStmts();
+});
+
+/* ===== 第二部分 ===== */
+var STMTS = [
+  "① 人工费用实际支出高于预算 5%，说明人工成本出现超支。",
+  "② 市场推广费用是本期金额超支最大的项目。",
+  "③ 原材料费用较预算超支 18,000 元，是超支金额最大的项目。",
+  "④ 全部费用实际支出比预算增加 10%。"
+];
+function buildStmts(){
+  var box = $("stmts");
+  box.innerHTML = "";
+  STMTS.forEach(function(s, i){
+    var d = document.createElement("div");
+    d.className = "stmt";
+    d.innerHTML = "<p>" + s + "</p>" +
+      '<div class="seg">' +
+      '<button data-j="' + i + '" data-v="正确">结论正确</button>' +
+      '<button data-j="' + i + '" data-v="错误">结论有误</button></div>';
+    box.appendChild(d);
+  });
+  box.querySelectorAll(".seg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var j = +b.getAttribute("data-j");
+      b.parentNode.querySelectorAll("button").forEach(function(x){ x.classList.remove("sel"); });
+      b.classList.add("sel");
+      judge[j] = b.getAttribute("data-v");
+    });
+  });
+  document.querySelectorAll(".seg").forEach(function(seg){
+    if (seg.querySelector("[data-j]")) return;
+    seg.querySelectorAll("button").forEach(function(b){
+      b.addEventListener("click", function(){
+        seg.querySelectorAll("button").forEach(function(x){ x.classList.remove("sel"); });
+        b.classList.add("sel");
+        segSel[b.getAttribute("data-k")] = b.getAttribute("data-v");
+      });
+    });
+  });
+}
+
+$("btnFinish").addEventListener("click", function(){
+  if (judge.indexOf(null) >= 0) { alert("任务一还有结论未判断"); return; }
+  if (!segSel.f_dir) { alert("请选择人工费用是超支还是节省"); return; }
+  if (!$("f_text").value.trim()) { alert("请填写任务三的修正结论"); return; }
+  finish();
+});
+
+/* ===== 完成码 ===== */
+function b64encode(str){ return btoa(unescape(encodeURIComponent(str))); }
+
+function finish(){
+  clearInterval(timerId);
+  var dur = Math.floor((Date.now() - startTime) / 1000);
+  var rec = {
+    v: 2, id: pid, start: startTime, dur: dur,
+    prompts: prompts, replies: replies,
+    judge: judge,
+    flds: {
+      dir: segSel.f_dir || "",
+      rate1: $("f_rate1").value, maxamt: $("f_maxamt").value, amt1: $("f_amt1").value,
+      maxrate: $("f_maxrate").value, rate2: $("f_rate2").value,
+      amt2: $("f_amt2").value, rate3: $("f_rate3").value
+    },
+    text: $("f_text").value
+  };
+  var code = "AIT2." + b64encode(JSON.stringify(rec));
+  try {
+    var all = JSON.parse(localStorage.getItem("aitest_results") || "[]");
+    all.push({ code: code, time: new Date(startTime).toISOString() });
+    localStorage.setItem("aitest_results", JSON.stringify(all));
+  } catch(e){}
+  $("pageP2").classList.add("hide");
+  $("pageDone").classList.remove("hide");
+  $("codeBox").textContent = code;
+  $("syncMsg").textContent = "用时约 " + Math.round(dur / 60) + " 分钟。";
+  if (CONFIG.syncUrl) {
+    fetch(CONFIG.syncUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code })
+    }).then(function(r){
+      if (r.ok) $("syncMsg").textContent = "已自动上传到后台，无需再手动发送完成码。";
+    }).catch(function(){});
+  }
+}
+
+$("btnCopy").addEventListener("click", function(){
+  var ta = $("copyarea");
+  ta.value = $("codeBox").textContent;
+  ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  if (navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(function(){});
+  this.textContent = "已复制 ✓";
+  var b = this;
+  setTimeout(function(){ b.textContent = "复制完成码"; }, 2000);
+});
+</script>
+</body>
+</html>
