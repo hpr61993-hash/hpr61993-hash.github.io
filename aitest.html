@@ -59,6 +59,14 @@
   textarea.copyarea{position:fixed;left:-9999px;top:0}
   .big{font-size:40px;text-align:center;margin:10px 0}
   .req{color:#d0453a}
+  .survey-tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}
+  .survey-tbl th,.survey-tbl td{padding:7px 4px;text-align:center;border-bottom:1px solid #e6eaf2;vertical-align:middle}
+  .survey-tbl th:first-child,.survey-tbl td:first-child{text-align:left;padding-left:6px;line-height:1.5}
+  .survey-tbl th{font-size:12px;color:#6b7486;background:#f7f9fd}
+  .survey-tbl input[type=radio]{width:16px;height:16px;accent-color:var(--accent)}
+  .dimtag{display:inline-block;font-size:12px;color:#fff;background:#8894ad;border-radius:6px;padding:2px 8px;margin-top:18px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+  @media(max-width:520px){.grid3{grid-template-columns:1fr}.survey-tbl{font-size:12px}.survey-tbl th,.survey-tbl td{padding:6px 2px}}
 </style>
 </head>
 <body>
@@ -67,22 +75,38 @@
   <!-- 欢迎 -->
   <div class="card" id="pageWelcome">
     <h1>AI 辅助财务分析能力测试</h1>
-    <p class="sub">一项关于人工智能使用能力的学术研究 · 约 10 分钟 · 两部分</p>
+    <p class="sub">一项关于人工智能使用能力的学术研究 · 约 10 分钟 · 问卷 + 两部分实操</p>
     <div class="mt16">
       <p><b>情境</b>：你是一名企业财务分析助理，需要利用 AI 分析一份部门预算执行情况，并形成简要的管理建议。</p>
       <ul style="margin:10px 0 0 20px;line-height:1.9;font-size:14.5px">
+        <li><b>前置问卷（约 2 分钟）</b>：12 题自评量表，请按真实情况作答；</li>
         <li><b>第一部分（约 6 分钟）</b>：使用页面内置的 AI 对话框，完成三项任务：① 计算各项目预算差异与差异率；② 识别需要管理层重点关注的项目；③ 得出两条管理建议。<b>不提供提示词模板</b>，由你自行决定如何与 AI 交互。</li>
         <li><b>第二部分（约 4 分钟）</b>：核查一份预算执行分析报告，判断结论是否正确并给出修正。</li>
         <li>页面计时仅供研究记录，<b>不会强制提交</b>；</li>
-        <li>作答只与你的编号关联，<b>不收集姓名等个人信息</b>；</li>
+        <li>问卷中的姓名 / 学号 / 专业为选填，仅供研究者配对使用，不会对外公开；</li>
         <li>完成后生成"完成码"，请按页面提示提交给研究者。</li>
       </ul>
     </div>
     <div class="mt24">
       <input type="text" id="pid" maxlength="20" placeholder="请输入你的编号（由研究者提供）" autocomplete="off">
-      <button class="btn block mt16" id="btnStart" disabled>开始测试</button>
-      <p class="sub mt8">开始即视为同意将匿名作答数据用于本研究。</p>
+      <button class="btn block mt16" id="btnStart" disabled>填写前置问卷</button>
+      <p class="sub mt8">开始即视为同意将作答数据用于本研究。</p>
     </div>
+  </div>
+
+  <!-- 前置问卷 -->
+  <div class="card hide" id="pageSurvey">
+    <span class="tag">前置问卷 · 基本信息与自评</span>
+    <h2 class="mt16">实验前调查问卷</h2>
+    <p class="sub">请根据自身实际情况作答。评分标准：1=完全不同意，2=不太同意，3=不太确定，4=不同意也不反对，5=比较同意，6=非常同意，7=完全同意。</p>
+    <div class="grid3">
+      <div><label class="sub">姓名（选填）</label><input type="text" id="svName" placeholder="可留空"></div>
+      <div><label class="sub">学号（选填）</label><input type="text" id="svSid" placeholder="可留空"></div>
+      <div><label class="sub">专业（选填）</label><input type="text" id="svMajor" placeholder="可留空"></div>
+    </div>
+    <div id="surveyBox"></div>
+    <button class="btn block mt24" id="btnToP1">进入实操测试</button>
+    <p class="sub mt8">12 题均需选择后才能进入下一部分。</p>
   </div>
 
   <!-- 第一部分 -->
@@ -208,10 +232,25 @@ function aiRespond(t, turn){
 }
 
 /* ===== 状态 ===== */
-var pid = "", startTime = 0, timerId = null;
+var pid = "", startTime = 0, surveyStart = 0, timerId = null;
 var prompts = [], replies = 0, turn = 0;
 var judge = [null, null, null, null];
 var segSel = {};   // f_dir 等
+var SURVEY = [
+  {d:"认知维度", t:"我能够清晰区分智能设备与非智能设备在功能上的差异。", rev:0},
+  {d:"认知维度", t:"我不知道 AI 能在我的学习 / 工作中提供哪些帮助。", rev:1},
+  {d:"认知维度", t:"我能识别我所使用的应用或产品中采用了哪些 AI 技术。", rev:0},
+  {d:"使用维度", t:"我能熟练使用 AI 应用或产品来辅助我的日常工作。", rev:0},
+  {d:"使用维度", t:"学习使用新的 AI 应用或产品时，我通常觉得很困难。", rev:1},
+  {d:"使用维度", t:"我能使用 AI 应用或产品来提高我的工作效率。", rev:0},
+  {d:"评估维度", t:"使用一段时间后，我能清晰判断 AI 的功能优势与适用局限。", rev:0},
+  {d:"评估维度", t:"我能从智能体提供的多种解决方案中选择合适的方案。", rev:0},
+  {d:"评估维度", t:"我能为特定任务从众多 AI 应用或产品中选择最合适的一个。", rev:0},
+  {d:"伦理维度", t:"使用 AI 时，我会遵守伦理原则。", rev:0},
+  {d:"伦理维度", t:"使用 AI 过程中，我从不警惕隐私和信息安全问题。", rev:1},
+  {d:"伦理维度", t:"我会警惕 AI 技术的滥用风险（如生成虚假信息、过度依赖导致能力退化等）。", rev:0}
+];
+var surveyAns = new Array(12).fill(0);
 
 var $ = function(id){ return document.getElementById(id); };
 
@@ -220,9 +259,44 @@ $("pid").addEventListener("input", function(){
 });
 $("btnStart").addEventListener("click", function(){
   pid = $("pid").value.trim();
-  startTime = Date.now();
+  surveyStart = Date.now();
   $("pageWelcome").classList.add("hide");
+  $("pageSurvey").classList.remove("hide");
+  buildSurvey();
+});
+
+/* ===== 前置问卷 ===== */
+function buildSurvey(){
+  var box = $("surveyBox");
+  var html = "", lastDim = "";
+  SURVEY.forEach(function(q, i){
+    if (q.d !== lastDim) {
+      if (lastDim) html += "</table>";
+      html += '<span class="dimtag">' + q.d + '</span><table class="survey-tbl">' +
+              '<tr><th style="text-align:left">题项内容</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>';
+      lastDim = q.d;
+    }
+    html += '<tr><td>' + (i + 1) + '. ' + q.t + '</td>';
+    for (var k = 1; k <= 7; k++)
+      html += '<td><label><input type="radio" name="sv' + i + '" value="' + k + '"></label></td>';
+    html += '</tr>';
+  });
+  html += "</table>";
+  box.innerHTML = html;
+  box.querySelectorAll("input[type=radio]").forEach(function(r){
+    r.addEventListener("change", function(){
+      surveyAns[+this.name.slice(2)] = +this.value;
+    });
+  });
+}
+
+$("btnToP1").addEventListener("click", function(){
+  for (var i = 0; i < 12; i++) {
+    if (!surveyAns[i]) { alert("问卷第 " + (i + 1) + " 题尚未选择"); return; }
+  }
+  $("pageSurvey").classList.add("hide");
   $("pageP1").classList.remove("hide");
+  startTime = Date.now();
   timerId = setInterval(tick, 1000);
 });
 
@@ -328,6 +402,11 @@ function finish(){
   var dur = Math.floor((Date.now() - startTime) / 1000);
   var rec = {
     v: 2, id: pid, start: startTime, dur: dur,
+    survey: {
+      name: $("svName").value.trim(), sid: $("svSid").value.trim(),
+      major: $("svMajor").value.trim(),
+      q: surveyAns, durSec: Math.floor((startTime - surveyStart) / 1000)
+    },
     prompts: prompts, replies: replies,
     judge: judge,
     flds: {
