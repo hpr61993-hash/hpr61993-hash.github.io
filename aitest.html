@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI 辅助财务分析能力测试</title>
+<title>AI 使用情况调查</title>
 <style>
   :root{
     --bg:#f4f6fa; --card:#ffffff; --ink:#1c2333; --sub:#6b7486;
@@ -74,45 +74,36 @@
 
   <!-- 欢迎 -->
   <div class="card" id="pageWelcome">
-    <h1>AI 辅助财务分析能力测试</h1>
-    <p class="sub">一项关于人工智能使用能力的学术研究 · 约 10 分钟 · 问卷 + 两部分实操</p>
+    <h1>AI 使用情况调查</h1>
+    <p class="sub">一项关于人工智能使用情况的学术研究 · 约 10 分钟</p>
     <div class="mt16">
-      <p><b>情境</b>：你是一名企业财务分析助理，需要利用 AI 分析一份部门预算执行情况，并形成简要的管理建议。</p>
-      <ul style="margin:10px 0 0 20px;line-height:1.9;font-size:14.5px">
-        <li><b>前置问卷（约 2 分钟）</b>：12 题自评量表，请按真实情况作答；</li>
-        <li><b>第一部分（约 6 分钟）</b>：使用页面内置的 AI 对话框，完成三项任务：① 计算各项目预算差异与差异率；② 识别需要管理层重点关注的项目；③ 得出两条管理建议。<b>不提供提示词模板</b>，由你自行决定如何与 AI 交互。</li>
-        <li><b>第二部分（约 4 分钟）</b>：核查一份预算执行分析报告，判断结论是否正确并给出修正。</li>
-        <li>页面计时仅供研究记录，<b>不会强制提交</b>；</li>
-        <li>问卷中的姓名 / 学号 / 专业为选填，仅供研究者配对使用，不会对外公开；</li>
-        <li>完成后生成"完成码"，请按页面提示提交给研究者。</li>
-      </ul>
+      <p>本调查包含两个模块：① 问卷　② 实操任务。请按真实情况作答，全部内容均为必填。</p>
     </div>
-    <div class="mt24">
-      <input type="text" id="pid" maxlength="20" placeholder="请输入你的编号（由研究者提供）" autocomplete="off">
-      <button class="btn block mt16" id="btnStart" disabled>填写前置问卷</button>
-      <p class="sub mt8">开始即视为同意将作答数据用于本研究。</p>
+    <div class="grid3 mt16">
+      <div><label class="sub">编号 <span class="req">*</span></label><input type="text" id="pid" maxlength="20" placeholder="由研究者提供" autocomplete="off"></div>
+      <div><label class="sub">姓名 <span class="req">*</span></label><input type="text" id="svName" placeholder="请填写" autocomplete="off"></div>
+      <div><label class="sub">学号 <span class="req">*</span></label><input type="text" id="svSid" placeholder="请填写" autocomplete="off"></div>
+      <div><label class="sub">专业 <span class="req">*</span></label><input type="text" id="svMajor" placeholder="请填写" autocomplete="off"></div>
+      <div><label class="sub">手机号 <span class="req">*</span></label><input type="text" id="svPhone" maxlength="20" placeholder="请填写" autocomplete="off"></div>
     </div>
+    <button class="btn block mt24" id="btnStart" disabled>开始填写</button>
+    <p class="sub mt8">开始即视为同意将作答数据用于本研究。</p>
   </div>
 
   <!-- 前置问卷 -->
   <div class="card hide" id="pageSurvey">
-    <span class="tag">前置问卷 · 基本信息与自评</span>
-    <h2 class="mt16">实验前调查问卷</h2>
+    <span class="tag">模块一 · 调查问卷</span>
+    <h2 class="mt16">调查问卷</h2>
     <p class="sub">请根据自身实际情况作答。评分标准：1=完全不同意，2=不太同意，3=不太确定，4=不同意也不反对，5=比较同意，6=非常同意，7=完全同意。</p>
-    <div class="grid3">
-      <div><label class="sub">姓名（选填）</label><input type="text" id="svName" placeholder="可留空"></div>
-      <div><label class="sub">学号（选填）</label><input type="text" id="svSid" placeholder="可留空"></div>
-      <div><label class="sub">专业（选填）</label><input type="text" id="svMajor" placeholder="可留空"></div>
-    </div>
     <div id="surveyBox"></div>
-    <button class="btn block mt24" id="btnToP1">进入实操测试</button>
+    <button class="btn block mt24" id="btnToP1">进入模块二</button>
     <p class="sub mt8">12 题均需选择后才能进入下一部分。</p>
   </div>
 
   <!-- 第一部分 -->
   <div class="card hide" id="pageP1">
     <div class="bar">
-      <span class="tag">第一部分 · 使用 AI 完成分析</span>
+      <span class="tag">模块二 · 实操任务（1/2）</span>
       <span class="timer" id="timer">00:00</span>
     </div>
     <h2 class="mt16">任务：利用左侧数据分析部门预算执行情况</h2>
@@ -138,7 +129,7 @@
       </div>
     </div>
     <div class="note mt16">
-      完成三项任务（①差异与差异率 ②重点关注项目 ③两条管理建议）后，点击下方按钮进入第二部分。你与 AI 的全部对话将被记录用于研究评分。
+      完成三项任务（①差异与差异率 ②重点关注项目 ③两条管理建议）后，点击下方按钮继续。你与 AI 的全部对话将被记录用于研究评分。
     </div>
     <button class="btn block mt16" id="btnToP2">进入第二部分：核查分析报告</button>
   </div>
@@ -146,7 +137,7 @@
   <!-- 第二部分 -->
   <div class="card hide" id="pageP2">
     <div class="bar">
-      <span class="tag">第二部分 · 核查分析报告</span>
+      <span class="tag">模块二 · 实操任务（2/2）</span>
       <span class="timer" id="timer2">00:00</span>
     </div>
     <h2 class="mt16">一位同事发来一份预算执行分析报告，请你核查</h2>
@@ -190,7 +181,7 @@
   <!-- 完成 -->
   <div class="card hide" id="pageDone">
     <div class="big">✅</div>
-    <h1 style="text-align:center">测试已完成</h1>
+    <h1 style="text-align:center">调查已完成</h1>
     <p class="mt16">感谢参与！请将下面的<b>完成码</b>复制，通过微信群 / 微信私聊发送给研究者。</p>
     <div class="codebox mt16" id="codeBox"></div>
     <button class="btn mt16" id="btnCopy">复制完成码</button>
@@ -254,10 +245,18 @@ var surveyAns = new Array(12).fill(0);
 
 var $ = function(id){ return document.getElementById(id); };
 
-$("pid").addEventListener("input", function(){
-  $("btnStart").disabled = this.value.trim().length === 0;
+function checkInfo(){
+  var ids = ["pid", "svName", "svSid", "svMajor", "svPhone"];
+  var ok = ids.every(function(id){ return $(id).value.trim().length > 0; });
+  $("btnStart").disabled = !ok;
+}
+["pid", "svName", "svSid", "svMajor", "svPhone"].forEach(function(id){
+  $(id).addEventListener("input", checkInfo);
 });
 $("btnStart").addEventListener("click", function(){
+  if (!["pid", "svName", "svSid", "svMajor", "svPhone"].every(function(id){ return $(id).value.trim(); })) {
+    alert("请填写全部基本信息"); return;
+  }
   pid = $("pid").value.trim();
   surveyStart = Date.now();
   $("pageWelcome").classList.add("hide");
@@ -404,7 +403,7 @@ function finish(){
     v: 2, id: pid, start: startTime, dur: dur,
     survey: {
       name: $("svName").value.trim(), sid: $("svSid").value.trim(),
-      major: $("svMajor").value.trim(),
+      major: $("svMajor").value.trim(), phone: $("svPhone").value.trim(),
       q: surveyAns, durSec: Math.floor((startTime - surveyStart) / 1000)
     },
     prompts: prompts, replies: replies,
