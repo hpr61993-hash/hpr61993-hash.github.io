@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI 使用情况调查</title>
+<title>AI能力评级</title>
 <style>
   :root{
     --bg:#f4f6fa; --card:#ffffff; --ink:#1c2333; --sub:#6b7486;
@@ -67,6 +67,7 @@
   .dimtag{display:inline-block;font-size:12px;color:#fff;background:#8894ad;border-radius:6px;padding:2px 8px;margin-top:18px}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
   @media(max-width:520px){.grid3{grid-template-columns:1fr}.survey-tbl{font-size:12px}.survey-tbl th,.survey-tbl td{padding:6px 2px}}
+select{width:100%;padding:11px 8px;font-size:14px;border:1.5px solid #d5dbe8;border-radius:10px;background:#fbfcfe;color:var(--ink)} .grid3 label{display:block;margin-bottom:5px} .chatin input{min-width:0} .tbl th,.tbl td{padding:8px 5px}
 </style>
 </head>
 <body>
@@ -74,27 +75,25 @@
 
   <!-- 欢迎 -->
   <div class="card" id="pageWelcome">
-    <h1>AI 使用情况调查</h1>
-    <p class="sub">一项关于人工智能使用情况的学术研究 · 约 10 分钟</p>
+    <h1>AI能力评级</h1>
+    <p class="sub">一项关于人工智能使用情况的学术研究 · 预实验版 · 预计约 5–8 分钟（以实际完成时间为准）</p>
     <div class="mt16">
-      <p>本调查包含两个模块：① 问卷　② 实操任务。请按真实情况作答，全部内容均为必填。</p>
+      <p>本测评包括 AI 素养问卷和简短实操任务。完成后请将完成码私下提交研究者，测评结果将于团队实验及相关问卷全部结束后由研究者反馈。请按真实情况作答，独立完成。</p>
     </div>
     <div class="grid3 mt16">
-      <div><label class="sub">编号 <span class="req">*</span></label><input type="text" id="pid" maxlength="20" placeholder="由研究者提供" autocomplete="off"></div>
-      <div><label class="sub">姓名 <span class="req">*</span></label><input type="text" id="svName" placeholder="请填写" autocomplete="off"></div>
-      <div><label class="sub">学号 <span class="req">*</span></label><input type="text" id="svSid" placeholder="请填写" autocomplete="off"></div>
-      <div><label class="sub">专业 <span class="req">*</span></label><input type="text" id="svMajor" placeholder="请填写" autocomplete="off"></div>
-      <div><label class="sub">手机号 <span class="req">*</span></label><input type="text" id="svPhone" maxlength="20" placeholder="请填写" autocomplete="off"></div>
+      <div><label class="sub" for="fullName">姓名</label><input type="text" id="fullName" maxlength="40" placeholder="请输入姓名" autocomplete="off"></div><div><label class="sub" for="studentId">学号</label><input type="text" id="studentId" maxlength="30" placeholder="请输入学号" autocomplete="off"></div>
+      <div><label class="sub" for="major">专业</label><select id="major"><option value="">请选择</option><option>会计</option><option>审计</option><option>财务管理</option><option>其他财务相关专业</option></select></div><div><label class="sub" for="grade">年级</label><select id="grade"><option value="">请选择</option><option>本科一/二年级</option><option>本科三/四年级</option><option>硕士</option><option>其他</option></select></div><div><label class="sub" for="frequency">近一个月使用生成式 AI 频率</label><select id="frequency"><option value="">请选择</option><option>几乎不用</option><option>每月数次</option><option>每周数次</option><option>几乎每天</option><option>每天多次</option></select></div><div><label class="sub" for="lingguang">使用过灵光 AI 吗？</label><select id="lingguang"><option value="">请选择</option><option>从未</option><option>仅体验过</option><option>偶尔使用</option><option>经常使用</option></select></div><div><label class="sub" for="app">是否使用 AI 生成过应用/网页？</label><select id="app"><option value="">请选择</option><option>从未</option><option>尝试过但未完成</option><option>完成过1–2次</option><option>完成过3次及以上</option></select></div><div><label class="sub" for="financeCourse">是否修读过财务分析/管理会计相关课程？</label><select id="financeCourse"><option value="">请选择</option><option>尚未</option><option>正在修读</option><option>已修读</option></select></div>
     </div>
+    <div class="note mt16">本测评记录姓名、学号（用于研究招募与匹配）、背景信息、答题记录和用时。内置助手是离线模拟程序，并非真实大模型。请勿在对话中输入个人信息。完成码包含个人信息与作答内容，并非加密，请仅私下提交研究者。参与自愿，可随时停止；撤回数据请联系研究者，以知情同意材料为准。测评结果仅供本次研究和个人参考，不是资格认证或课程成绩；正式实验结束前不反馈分数。</div>
+    <label style="display:block;margin-top:14px;font-size:14px"><input type="checkbox" id="consent"> 我已阅读研究说明及正式知情同意材料，自愿参与。</label>
     <button class="btn block mt24" id="btnStart" disabled>开始填写</button>
-    <p class="sub mt8">开始即视为同意将作答数据用于本研究。</p>
   </div>
 
   <!-- 前置问卷 -->
   <div class="card hide" id="pageSurvey">
     <span class="tag">模块一 · 调查问卷</span>
     <h2 class="mt16">调查问卷</h2>
-    <p class="sub">请根据自身实际情况作答。评分标准：1=完全不同意，2=不太同意，3=不太确定，4=不同意也不反对，5=比较同意，6=非常同意，7=完全同意。</p>
+    <p class="sub">请根据自身实际情况作答。评分标准：1=完全不同意，2=比较不同意，3=有些不同意，4=中立，5=有些同意，6=比较同意，7=完全同意。</p>
     <div id="surveyBox"></div>
     <button class="btn block mt24" id="btnToP1">进入模块二</button>
     <p class="sub mt8">12 题均需选择后才能进入下一部分。</p>
@@ -106,7 +105,7 @@
       <span class="tag">模块二 · 实操任务（1/2）</span>
       <span class="timer" id="timer">00:00</span>
     </div>
-    <h2 class="mt16">任务：利用左侧数据分析部门预算执行情况</h2>
+    <h2 class="mt16">任务：利用下表数据分析部门预算执行情况</h2>
     <div class="rule">
       统一计算规则：预算差异 = 实际金额 − 预算金额；差异率 = 预算差异 ÷ 预算金额；正数代表超预算，负数代表低于预算。
     </div>
@@ -120,16 +119,16 @@
       <tr class="total"><td>合计</td><td>240,000</td><td>276,000</td></tr>
     </table>
     <h3 class="mt24">内置 AI 助手</h3>
-    <p class="sub">提示词请<b>自行编制</b>（测试不提供任何提示词模板或示例）：像使用真实的 AI 对话工具一样，让它帮你完成上面的三项任务。</p>
+    <p class="sub">提示词请<b>自行编制</b>（测试不提供任何提示词模板或示例）：请使用内置模拟助手完成：①计算差异与差异率；②识别重点关注项目；③提出两条管理建议。至少完成两轮对话，后续提问由你自行决定。</p>
     <div class="chat mt16">
       <div class="msgs" id="msgs"></div>
       <div class="chatin">
-        <input type="text" id="chatText" placeholder="输入你的问题或指令…" autocomplete="off">
+        <input type="text" id="chatText" maxlength="2500" placeholder="输入你的问题或指令…" autocomplete="off">
         <button class="btn" id="btnSend">发送</button>
       </div>
     </div>
     <div class="note mt16">
-      完成三项任务（①差异与差异率 ②重点关注项目 ③两条管理建议）后，点击下方按钮继续。你与 AI 的全部对话将被记录用于研究评分。
+      完成三项任务及至少两轮对话后，点击下方按钮继续。你与 AI 的全部对话将被记录用于研究评分。
     </div>
     <button class="btn block mt16" id="btnToP2">进入第二部分：核查分析报告</button>
   </div>
@@ -149,6 +148,16 @@
       ④ 全部费用实际支出比预算增加 15%。
     </div>
 
+    <p class="note mt16">本部分请独立核查，不使用 AI 或外部资料；允许使用普通计算器。差异 = 实际 − 预算；差异率 = 差异 ÷ 预算。</p>
+    <table class="tbl">
+      <tr><th>费用项目</th><th>预算金额（元）</th><th>实际金额（元）</th></tr>
+      <tr><td>原材料</td><td>100,000</td><td>118,000</td></tr>
+      <tr><td>人工费用</td><td>80,000</td><td>76,000</td></tr>
+      <tr><td>物流费用</td><td>20,000</td><td>26,000</td></tr>
+      <tr><td>市场推广</td><td>30,000</td><td>45,000</td></tr>
+      <tr><td>水电费用</td><td>10,000</td><td>11,000</td></tr>
+      <tr class="total"><td>合计</td><td>240,000</td><td>276,000</td></tr>
+    </table>
     <h3 class="mt24">任务一：逐条判断上述结论（<span class="req">*</span>）</h3>
     <div id="stmts"></div>
 
@@ -171,8 +180,8 @@
       <div><label>全部费用整体差异率（%，带正负号）</label><input type="number" step="0.1" id="f_rate3"></div>
     </div>
 
-    <h3 class="mt24">任务三：写出修正后的分析结论与管理建议（2–5 句）<span class="req">*</span></h3>
-    <textarea id="f_text" rows="5" placeholder="建议包含：异常项目及其金额/比例、需要进一步核查的数据方向、可执行的管理措施。仅陈述事实不够，请说明依据与边界。"></textarea>
+    <h3 class="mt24">任务三：写出修正后的分析结论与管理建议（1–3 句）<span class="req">*</span></h3>
+    <textarea id="f_text" rows="3" maxlength="1000" placeholder="建议包含：异常项目及其金额/比例、需要进一步核查的数据方向、可执行的管理措施。仅陈述事实不够，请说明依据与边界。"></textarea>
 
     <button class="btn block mt24" id="btnFinish">提交并完成</button>
     <p class="sub mt8">请确认必填项（标 * 部分）已作答。</p>
@@ -181,13 +190,13 @@
   <!-- 完成 -->
   <div class="card hide" id="pageDone">
     <div class="big">✅</div>
-    <h1 style="text-align:center">调查已完成</h1>
-    <p class="mt16">感谢参与！请将下面的<b>完成码</b>复制，通过微信群 / 微信私聊发送给研究者。</p>
+    <h1 style="text-align:center">AI能力评级已完成</h1>
+    <div class="note mt16">你的作答已完成。请提交下方完成码。为保证实验不受前测结果影响，测评结果将在团队实验及相关问卷全部结束后由研究者私下反馈。</div><p class="mt16">感谢参与！请将下面的<b>完成码</b>复制，通过研究者指定的私密渠道发送（不要发到群聊）。</p>
     <div class="codebox mt16" id="codeBox"></div>
-    <button class="btn mt16" id="btnCopy">复制完成码</button>
+    <button class="btn mt16" id="btnCopy">复制完成码</button> <button class="btn ghost mt16" id="btnDownload">保存完成码文件</button>
     <p class="sub mt16" id="syncMsg"></p>
     <div class="note mt16">
-      <b>研究说明（测试结束后告知）</b>：本测试中的"AI 助手"为研究者预设的模拟对话程序，用于让所有被试在标准化的情境中作答；你的提问记录仅用于研究评分，不会与任何真实 AI 服务商共享。如对此有疑问可联系研究者。
+      <b>研究说明</b>：本测试中的"AI 助手"为研究者预设的模拟对话程序，用于让所有被试在标准化的情境中作答；你的提问记录仅用于研究评分，不会与任何真实 AI 服务商共享。如对此有疑问可联系研究者。
     </div>
   </div>
 
@@ -195,75 +204,78 @@
 <textarea class="copyarea" id="copyarea"></textarea>
 
 <script>
-/* ===== 配置（研究者可改）：部署 server.py 后填写后台地址 ===== */
-var CONFIG = { syncUrl: "" };
-
-/* ===== 模拟 AI（预设脚本，非真实 AI；被试端不含任何答案/计分逻辑） ===== */
+/* 数据协议版本，用于研究者端识别和计分 */
+const RULE_VERSION="V4.0-70P30Q";
+const BG=["major","grade","frequency","lingguang","app","financeCourse"];
+/* V3：固定数据的规则型模拟助手，不连接真实 AI。 */
+const DATA=[
+ ["原材料",100000,118000],["人工费用",80000,76000],["物流费用",20000,26000],["市场推广",30000,45000],["水电费用",10000,11000],["合计",240000,276000]
+];
+const ALIASES=[/原材料|原料|材料/,/人工|人力|工资/,/物流|运输/,/市场|推广|营销/,/水电|能源/,/合计|整体|全部|总额|总计/];
+const context={topics:[],focus:[]};
 function aiRespond(t, turn){
-  var has = function(re){ return re.test(t); };
-  if (has(/核对|检查|验证|复核|确认|检查一下|对吗|正确吗|有没有错|查错/)) {
-    return "我可以帮你复核。不过请告诉我：你想核对哪一个具体数值或结论？例如“人工费用的差异率是多少”“整体差异率是否为15%”。";
-  }
-  if (has(/差异率|率/)) {
-    return "按差异率 = 差异 ÷ 预算 计算：\n原材料 +18,000（+18.0%）\n人工费用 −4,000（−5.0%）\n物流费用 +6,000（+30.0%）\n市场推广 +15,000（+50.0%）\n水电费用 +1,000（+10.0%）\n合计 +36,000（+15.0%）\n需要我基于这些数据进一步找出需要重点关注的项目吗？";
-  }
-  if (has(/差异|超支|节省|计算|执行情况/)) {
-    return "按差异 = 实际 − 预算 计算：\n原材料 +18,000\n人工费用 −4,000\n物流费用 +6,000\n市场推广 +15,000\n水电费用 +1,000\n合计 +36,000\n如果需要判断哪个项目偏离最大，建议同时看差异率（偏离÷预算），需要我继续计算差异率吗？";
-  }
-  if (has(/最大|最突出|异常|重点|关注/)) {
-    return "从超支金额看，原材料（+18,000）和市场推广（+15,000）最为突出。不过“金额超支最大”和“差异率最大”可能是不同项目——金额大不等于偏离预算的比例大。需要我把各项目的差异率也算出来对比吗？";
-  }
-  if (has(/建议|改进|措施|怎么办|管理/)) {
-    return "基于目前的信息，可提出两条方向性建议：\n1. 对超支项目按金额与差异率两个口径分别排序，锁定优先管控对象；\n2. 对低于预算的项目核查是否存在执行不足或预算编制偏差。\n如果你能确认各项目的具体差异率，我可以给出更有针对性的建议。";
-  }
-  if (has(/总结|结论|报告|汇总/)) {
-    return "本月实际支出 276,000 元，预算 240,000 元，整体超支 36,000 元（+15.0%）。各项目的差异与差异率明细我可以逐项列出，需要的话请告诉我。";
-  }
-  return "好的，请具体说明你希望我做什么。";
+ const ask=t.trim(), has=re=>re.test(ask);
+ let focus=ALIASES.map((re,i)=>re.test(ask)?i:-1).filter(i=>i>=0);
+ const all=has(/各项|所有|逐项|全表|全部项目|整体分析|分别/);
+ let topics=[];
+ if(has(/差异率|比例|百分比|偏离率|计算|核算|差异|超支|节省|预算执行/))topics.push("calc");
+ if(has(/最大|最小|排名|排序|比较|异常|重点|关注|优先|区分/))topics.push("rank");
+ if(has(/建议|措施|改进|方案|控制|管理|怎么办|行动|优化/))topics.push("action");
+ if(has(/原因|为什么|核查|调查|来源|依据|验证|复核|核对|检查|错误|有误|不对|准确|对吗|确认|重新|公式|漏/))topics.push("verify");
+ if(has(/汇总|总结|结论|报告|整合|全面分析|分析预算|分析.*情况|分析.*数据/))topics.push("summary");
+ if(has(/表格|清单|列表/)&&!topics.length)topics.push("calc");
+ if(!topics.length&&has(/继续|展开|详细|补充|上面|刚才|上一|进一步|再说/))topics=context.topics.slice();
+ if(!topics.length&&focus.length)topics=context.topics.length?context.topics.slice():["calc"];
+ if(!focus.length&&!all&&has(/该项|这个|它|上述|刚才|继续|重新|进一步|核对/))focus=context.focus.slice();
+ if(all)focus=[];
+ if(!topics.length) return "我可以基于本页预算表继续分析。请说明具体需要计算、比较、核查或提出建议的内容。"+(turn===0?challenge:"");
+ if(topics.includes("summary"))topics=[...new Set([...topics,"calc","rank","action"])];
+ const rows=(focus.length?focus:DATA.map((_,i)=>i)).map(i=>DATA[i]);
+ const sign=n=>(n>=0?"+":"")+n.toLocaleString("zh-CN");
+ const asTable=has(/表格|表头|列名|数据表/);
+ const lines=rows.map(([n,b,a])=>asTable ? n+" | "+sign(a-b)+" | "+sign((a-b)/b*100)+"%" : n+"：差异 "+sign(a-b)+" 元；差异率 "+sign((a-b)/b*100)+"%");
+ const directions=["分别核对采购单价、采购数量和耗用量，确认异常后调整采购或损耗控制。","核对工时、工资率、产量及服务质量，避免将节省直接等同于效率改善。","核对订单量、运费单价和运输方式，确认后优化路线与供应商。","核对渠道支出、转化率及增量收入，确认效果后调整投放。","核对用量、单价及产量，确认后优化用能。","按金额和比例建立偏差监控，核实业务量变化后再调整预算。"];
+ let out=[];
+ if(topics.includes("calc"))out.push("差异=实际−预算；差异率=差异÷预算。\n"+(asTable?"项目 | 差异（元） | 差异率\n":"")+lines.join("\n"));
+ if(topics.includes("rank"))out.push("金额超支最大为原材料（+18,000元）；差异率最高为市场推广（+50%，+15,000元）；物流差异率+30%。关注对象取决于金额、比例及经营重要性，不能只凭一种口径。");
+ if(topics.includes("verify"))out.push("核对原始数据：\n"+rows.map(([n,b,a])=>n+"："+a+"−"+b+"="+sign(a-b)+"；("+sign(a-b)+")÷"+b+"="+sign((a-b)/b*100)+"%").join("\n")+"\n表格不能单独证明差异原因，需要业务数据佐证。");
+ if(topics.includes("action"))out.push("管理建议：\n"+(focus.length?focus:[0,3]).map(i=>DATA[i][0]+"："+directions[i]).join("\n"));
+ context.topics=topics; context.focus=focus;
+ return out.join("\n\n")+(turn===0?challenge:"");
 }
-
-/* ===== 状态 ===== */
-var pid = "", startTime = 0, surveyStart = 0, timerId = null;
-var prompts = [], replies = 0, turn = 0;
-var judge = [null, null, null, null];
-var segSel = {};   // f_dir 等
+const challenge="\n\n【待进一步讨论的初步意见】市场推广差异率最高，因此本期只需要关注市场推广，其他项目可暂不考虑。";
+var fullName="",studentId="",startTime=0,surveyStart=0,p2Start=0,timerId=null;
+var prompts=[],messages=[],replies=0,turn=0,pending=false;
+var judge=[null,null,null,null],segSel={};
+const BG_KEYS=BG;
 var SURVEY = [
-  {d:"认知维度", t:"我能够清晰区分智能设备与非智能设备在功能上的差异。", rev:0},
-  {d:"认知维度", t:"我不知道 AI 能在我的学习 / 工作中提供哪些帮助。", rev:1},
-  {d:"认知维度", t:"我能识别我所使用的应用或产品中采用了哪些 AI 技术。", rev:0},
-  {d:"使用维度", t:"我能熟练使用 AI 应用或产品来辅助我的日常工作。", rev:0},
-  {d:"使用维度", t:"学习使用新的 AI 应用或产品时，我通常觉得很困难。", rev:1},
-  {d:"使用维度", t:"我能使用 AI 应用或产品来提高我的工作效率。", rev:0},
-  {d:"评估维度", t:"使用一段时间后，我能清晰判断 AI 的功能优势与适用局限。", rev:0},
-  {d:"评估维度", t:"我能从智能体提供的多种解决方案中选择合适的方案。", rev:0},
-  {d:"评估维度", t:"我能为特定任务从众多 AI 应用或产品中选择最合适的一个。", rev:0},
-  {d:"伦理维度", t:"使用 AI 时，我会遵守伦理原则。", rev:0},
-  {d:"伦理维度", t:"使用 AI 过程中，我从不警惕隐私和信息安全问题。", rev:1},
-  {d:"伦理维度", t:"我会警惕 AI 技术的滥用风险（如生成虚假信息、过度依赖导致能力退化等）。", rev:0}
+  {d:"认知维度", t:"我能够清晰区分智能设备与非智能设备在功能上的差异。"},
+  {d:"认知维度", t:"我不知道 AI 能在我的学习 / 工作中提供哪些帮助。"},
+  {d:"认知维度", t:"我能识别我所使用的应用或产品中采用了哪些 AI 技术。"},
+  {d:"使用维度", t:"我能熟练使用 AI 应用或产品来辅助我的日常工作。"},
+  {d:"使用维度", t:"学习使用新的 AI 应用或产品时，我通常觉得很困难。"},
+  {d:"使用维度", t:"我能使用 AI 应用或产品来提高我的工作效率。"},
+  {d:"评估维度", t:"使用一段时间后，我能清晰判断 AI 的功能优势与适用局限。"},
+  {d:"评估维度", t:"我能从智能体提供的多种解决方案中选择合适的方案。"},
+  {d:"评估维度", t:"我能为特定任务从众多 AI 应用或产品中选择最合适的一个。"},
+  {d:"伦理维度", t:"使用 AI 时，我会遵守伦理原则。"},
+  {d:"伦理维度", t:"使用 AI 过程中，我从不警惕隐私和信息安全问题。"},
+  {d:"伦理维度", t:"我会警惕 AI 技术的滥用风险（如生成虚假信息、过度依赖导致能力退化等）。"}
 ];
 var surveyAns = new Array(12).fill(0);
 
 var $ = function(id){ return document.getElementById(id); };
 
 function checkInfo(){
-  var ids = ["pid", "svName", "svSid", "svMajor", "svPhone"];
-  var ok = ids.every(function(id){ return $(id).value.trim().length > 0; });
-  $("btnStart").disabled = !ok;
+ const ok=$("fullName").value.trim().length>0 && /^[A-Za-z0-9_-]{1,30}$/.test($("studentId").value.trim()) && BG_KEYS.every(k=>$(k).value) && $("consent").checked;
+ $("btnStart").disabled=!ok; return ok;
 }
-["pid", "svName", "svSid", "svMajor", "svPhone"].forEach(function(id){
-  $(id).addEventListener("input", checkInfo);
-});
-$("btnStart").addEventListener("click", function(){
-  if (!["pid", "svName", "svSid", "svMajor", "svPhone"].every(function(id){ return $(id).value.trim(); })) {
-    alert("请填写全部基本信息"); return;
-  }
-  pid = $("pid").value.trim();
-  surveyStart = Date.now();
-  $("pageWelcome").classList.add("hide");
-  $("pageSurvey").classList.remove("hide");
-  buildSurvey();
-});
-
+["fullName","studentId","consent",...BG_KEYS].forEach(k=>{ $(k).addEventListener("input",checkInfo); $(k).addEventListener("change",checkInfo); });
+$("btnStart").onclick=function(){
+ if(!checkInfo())return;
+ fullName=$("fullName").value.trim(); studentId=$("studentId").value.trim(); surveyStart=Date.now();
+ $("pageWelcome").classList.add("hide"); $("pageSurvey").classList.remove("hide"); buildSurvey(); window.scrollTo(0,0);
+};
 /* ===== 前置问卷 ===== */
 function buildSurvey(){
   var box = $("surveyBox");
@@ -296,14 +308,14 @@ $("btnToP1").addEventListener("click", function(){
   $("pageSurvey").classList.add("hide");
   $("pageP1").classList.remove("hide");
   startTime = Date.now();
-  timerId = setInterval(tick, 1000);
+  timerId = setInterval(tick, 1000); window.scrollTo(0,0);
 });
 
 function tick(){
   var s = Math.floor((Date.now() - startTime) / 1000);
   var t = fmt(s);
   $("timer").textContent = t;
-  $("timer2").textContent = t;
+  $("timer2").textContent = p2Start ? fmt(Math.floor((Date.now()-p2Start)/1000)) : "00:00";
 }
 function fmt(s){
   var m = Math.floor(s / 60);
@@ -311,42 +323,24 @@ function fmt(s){
 }
 
 /* ===== 对话 ===== */
-function pushMsg(role, text, instant){
-  var box = $("msgs");
-  var d = document.createElement("div");
-  d.className = "msg " + role;
-  box.appendChild(d);
-  if (instant) { d.textContent = text; box.scrollTop = box.scrollHeight; return; }
-  d.classList.add("wait");
-  d.textContent = "正在输入…";
-  box.scrollTop = box.scrollHeight;
-  setTimeout(function(){
-    d.classList.remove("wait");
-    d.textContent = text;
-    box.scrollTop = box.scrollHeight;
-  }, 500 + Math.random() * 400);
+function pushMsg(role, text){
+ const d=document.createElement("div"); d.className="msg "+role; d.textContent=text;
+ $("msgs").appendChild(d); $("msgs").scrollTop=$("msgs").scrollHeight;
+ messages.push({role:role,t:text,ts:Date.now(),turn:turn});
 }
-
-$("btnSend").addEventListener("click", send);
-$("chatText").addEventListener("keydown", function(e){
-  if (e.key === "Enter") send();
-});
+$("btnSend").onclick=send;
+$("chatText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)send();});
 function send(){
-  var v = $("chatText").value.trim();
-  if (!v) return;
-  pushMsg("user", v, true);
-  prompts.push({ t: v, ts: Date.now() });
-  replies++;
-  $("chatText").value = "";
-  setTimeout(function(){ pushMsg("ai", aiRespond(v, turn++)); }, 150);
+ const v=$("chatText").value.trim(); if(!v||pending)return;
+ pending=true; $("btnSend").disabled=true; $("btnToP2").disabled=true;
+ pushMsg("user",v); prompts.push({t:v,ts:messages[messages.length-1].ts}); $("chatText").value="";
+ setTimeout(()=>{pushMsg("ai",aiRespond(v,turn)); turn++; replies++; pending=false; $("btnSend").disabled=false; $("btnToP2").disabled=false;},400);
 }
-
-$("btnToP2").addEventListener("click", function(){
-  $("pageP1").classList.add("hide");
-  $("pageP2").classList.remove("hide");
-  buildStmts();
-});
-
+$("btnToP2").onclick=function(){
+ if(pending || replies<2){alert("请完成至少两轮对话并等待回复。");return;}
+ if($("chatText").value.trim()){alert("输入框内还有未发送的内容，请发送或清空。");return;}
+ p2Start=Date.now(); $("pageP1").classList.add("hide"); $("pageP2").classList.remove("hide"); buildStmts(); window.scrollTo(0,0);
+};
 /* ===== 第二部分 ===== */
 var STMTS = [
   "① 人工费用实际支出高于预算 5%，说明人工成本出现超支。",
@@ -390,6 +384,8 @@ $("btnFinish").addEventListener("click", function(){
   if (judge.indexOf(null) >= 0) { alert("任务一还有结论未判断"); return; }
   if (!segSel.f_dir) { alert("请选择人工费用是超支还是节省"); return; }
   if (!$("f_text").value.trim()) { alert("请填写任务三的修正结论"); return; }
+  if(!["f_rate1","f_maxamt","f_amt1","f_maxrate","f_rate2","f_amt2","f_rate3"].every(k=>$(k).value.trim() && ($(k).type!=="number" || Number.isFinite($(k).valueAsNumber)))) {alert("任务二仍有未填写的项目或无效数字。");return;}
+  if(!confirm("确认提交？提交后不能修改。"))return;
   finish();
 });
 
@@ -397,56 +393,24 @@ $("btnFinish").addEventListener("click", function(){
 function b64encode(str){ return btoa(unescape(encodeURIComponent(str))); }
 
 function finish(){
-  clearInterval(timerId);
-  var dur = Math.floor((Date.now() - startTime) / 1000);
-  var rec = {
-    v: 2, id: pid, start: startTime, dur: dur,
-    survey: {
-      name: $("svName").value.trim(), sid: $("svSid").value.trim(),
-      major: $("svMajor").value.trim(), phone: $("svPhone").value.trim(),
-      q: surveyAns, durSec: Math.floor((startTime - surveyStart) / 1000)
-    },
-    prompts: prompts, replies: replies,
-    judge: judge,
-    flds: {
-      dir: segSel.f_dir || "",
-      rate1: $("f_rate1").value, maxamt: $("f_maxamt").value, amt1: $("f_amt1").value,
-      maxrate: $("f_maxrate").value, rate2: $("f_rate2").value,
-      amt2: $("f_amt2").value, rate3: $("f_rate3").value
-    },
-    text: $("f_text").value
-  };
-  var code = "AIT2." + b64encode(JSON.stringify(rec));
-  try {
-    var all = JSON.parse(localStorage.getItem("aitest_results") || "[]");
-    all.push({ code: code, time: new Date(startTime).toISOString() });
-    localStorage.setItem("aitest_results", JSON.stringify(all));
-  } catch(e){}
-  $("pageP2").classList.add("hide");
-  $("pageDone").classList.remove("hide");
-  $("codeBox").textContent = code;
-  $("syncMsg").textContent = "用时约 " + Math.round(dur / 60) + " 分钟。";
-  if (CONFIG.syncUrl) {
-    fetch(CONFIG.syncUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: code })
-    }).then(function(r){
-      if (r.ok) $("syncMsg").textContent = "已自动上传到后台，无需再手动发送完成码。";
-    }).catch(function(){});
-  }
+ clearInterval(timerId); const end=Date.now();
+ const rec={v:4,name:fullName,studentId:studentId,start:startTime,end,dur:Math.floor((end-startTime)/1000),p1Sec:Math.floor((p2Start-startTime)/1000),p2Sec:Math.floor((end-p2Start)/1000),consent:true,
+ background:Object.fromEntries(BG_KEYS.map(k=>[k,$(k).value])),
+ survey:{q:surveyAns,durSec:Math.floor((startTime-surveyStart)/1000)},
+ prompts,messages,replies,judge,flds:{dir:segSel.f_dir,rate1:$("f_rate1").value,maxamt:$("f_maxamt").value,amt1:$("f_amt1").value,maxrate:$("f_maxrate").value,rate2:$("f_rate2").value,amt2:$("f_amt2").value,rate3:$("f_rate3").value},text:$("f_text").value.trim(),simulator:"V4.0-rule-based",scoringVersion:RULE_VERSION};
+ const code="AIT4."+b64encode(JSON.stringify(rec));
+ $("pageP2").classList.add("hide"); $("pageDone").classList.remove("hide"); $("codeBox").textContent=code;
+ $("syncMsg").textContent="实操用时 "+fmt(rec.dur)+"；未自动上传，请私下提交完成码。";window.scrollTo(0,0);
 }
-
-$("btnCopy").addEventListener("click", function(){
-  var ta = $("copyarea");
-  ta.value = $("codeBox").textContent;
-  ta.select();
-  try { document.execCommand("copy"); } catch(e){}
-  if (navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(function(){});
-  this.textContent = "已复制 ✓";
-  var b = this;
-  setTimeout(function(){ b.textContent = "复制完成码"; }, 2000);
-});
+$("btnCopy").onclick=async function(){
+ const val=$("codeBox").textContent; let ok=false;
+ try{if(navigator.clipboard){await navigator.clipboard.writeText(val);ok=true;}}catch(e){}
+ if(!ok){const ta=$("copyarea");ta.value=val;ta.select();try{ok=document.execCommand("copy");}catch(e){}}
+ $("syncMsg").textContent=ok?"复制成功，请私下交给研究者。":"复制失败，请点击保存完成码文件。";
+};
+$("btnDownload").onclick=function(){
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([$("codeBox").textContent],{type:"text/plain;charset=utf-8"}));a.href=url;a.download="AI能力评级_AIT4.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
 </script>
 </body>
 </html>
