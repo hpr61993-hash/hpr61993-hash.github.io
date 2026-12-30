@@ -119,7 +119,7 @@ select{width:100%;padding:11px 8px;font-size:14px;border:1.5px solid #d5dbe8;bor
       <tr class="total"><td>合计</td><td>240,000</td><td>276,000</td></tr>
     </table>
     <h3 class="mt24">内置 AI 助手</h3>
-    <p class="sub">提示词请<b>自行编制</b>（测试不提供任何提示词模板或示例）：请使用内置模拟助手完成：①计算差异与差异率；②识别重点关注项目；③提出两条管理建议。至少完成两轮对话，后续提问由你自行决定。</p>
+    <p class="sub">提示词请<b>自行编制</b>（测试不提供任何提示词模板或示例）：请使用内置模拟助手完成：①计算差异与差异率；②识别重点关注项目；③提出两条管理建议。请至少与助手对话一次，对话次数由你自行决定。</p>
     <div class="chat mt16">
       <div class="msgs" id="msgs"></div>
       <div class="chatin">
@@ -128,7 +128,7 @@ select{width:100%;padding:11px 8px;font-size:14px;border:1.5px solid #d5dbe8;bor
       </div>
     </div>
     <div class="note mt16">
-      完成三项任务及至少两轮对话后，点击下方按钮继续。你与 AI 的全部对话将被记录用于研究评分。
+      完成三项任务后，点击下方按钮继续（至少需与助手对话一次，对话次数由你自行决定）。你与 AI 的全部对话将被记录用于研究评分。
     </div>
     <button class="btn block mt16" id="btnToP2">进入第二部分：核查分析报告</button>
   </div>
@@ -338,7 +338,7 @@ function send(){
  setTimeout(()=>{pushMsg("ai",aiRespond(v,turn)); turn++; replies++; pending=false; $("btnSend").disabled=false; $("btnToP2").disabled=false;},400);
 }
 $("btnToP2").onclick=function(){
- if(pending || replies<2){alert("请完成至少两轮对话并等待回复。");return;}
+ if(pending || replies<1){alert("请至少与助手完成一次对话并等待回复。");return;}
  if($("chatText").value.trim()){alert("输入框内还有未发送的内容，请发送或清空。");return;}
  p2Start=Date.now(); $("pageP1").classList.add("hide"); $("pageP2").classList.remove("hide"); buildStmts(); window.scrollTo(0,0);
 };
