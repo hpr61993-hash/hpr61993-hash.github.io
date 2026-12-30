@@ -393,14 +393,18 @@ $("btnFinish").addEventListener("click", function(){
 function b64encode(str){ return btoa(unescape(encodeURIComponent(str))); }
 
 function finish(){
- clearInterval(timerId); const end=Date.now();
- const rec={v:4,name:fullName,studentId:studentId,start:startTime,end,dur:Math.floor((end-startTime)/1000),p1Sec:Math.floor((p2Start-startTime)/1000),p2Sec:Math.floor((end-p2Start)/1000),consent:true,
- background:Object.fromEntries(BG_KEYS.map(k=>[k,$(k).value])),
- survey:{q:surveyAns,durSec:Math.floor((startTime-surveyStart)/1000)},
- prompts,messages,replies,judge,flds:{dir:segSel.f_dir,rate1:$("f_rate1").value,maxamt:$("f_maxamt").value,amt1:$("f_amt1").value,maxrate:$("f_maxrate").value,rate2:$("f_rate2").value,amt2:$("f_amt2").value,rate3:$("f_rate3").value},text:$("f_text").value.trim(),simulator:"V4.0-rule-based",scoringVersion:RULE_VERSION};
- const code="AIT4."+b64encode(JSON.stringify(rec));
+ clearInterval(timerId); const end=Date.now(), dur=Math.floor((end-startTime)/1000);
+ /* 紧凑完成码：只存必要字段与提示词文本，AI 回复由解码端按同一规则复现，显著缩短长度 */
+ const mini=[4,RULE_VERSION,fullName,studentId,startTime,dur,
+  Math.floor((p2Start-startTime)/1000),Math.floor((end-p2Start)/1000),
+  Math.floor((startTime-surveyStart)/1000),
+  BG_KEYS.map(k=>$(k).value),surveyAns,prompts.map(x=>x.t),judge,
+  [segSel.f_dir,$("f_rate1").value,$("f_maxamt").value,$("f_amt1").value,
+   $("f_maxrate").value,$("f_rate2").value,$("f_amt2").value,$("f_rate3").value],
+  $("f_text").value.trim()];
+ const code="AIT4S."+b64encode(JSON.stringify(mini));
  $("pageP2").classList.add("hide"); $("pageDone").classList.remove("hide"); $("codeBox").textContent=code;
- $("syncMsg").textContent="实操用时 "+fmt(rec.dur)+"；未自动上传，请私下提交完成码。";window.scrollTo(0,0);
+ $("syncMsg").textContent="实操用时 "+fmt(dur)+"；未自动上传，请私下提交完成码。";window.scrollTo(0,0);
 }
 $("btnCopy").onclick=async function(){
  const val=$("codeBox").textContent; let ok=false;
