@@ -245,7 +245,7 @@ function aiRespond(t, turn){
 }
 const challenge="\n\n【待进一步讨论的初步意见】市场推广差异率最高，因此本期只需要关注市场推广，其他项目可暂不考虑。";
 var fullName="",studentId="",startTime=0,surveyStart=0,p2Start=0,timerId=null;
-var prompts=[],messages=[],replies=0,turn=0,pending=false;
+var prompts=[],messages=[],aiReplies=[],replies=0,turn=0,pending=false;
 var judge=[null,null,null,null],segSel={};
 const BG_KEYS=BG;
 var SURVEY = [
@@ -327,6 +327,7 @@ function pushMsg(role, text){
  const d=document.createElement("div"); d.className="msg "+role; d.textContent=text;
  $("msgs").appendChild(d); $("msgs").scrollTop=$("msgs").scrollHeight;
  messages.push({role:role,t:text,ts:Date.now(),turn:turn});
+ if(role==="ai")aiReplies.push(text);
 }
 $("btnSend").onclick=send;
 $("chatText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)send();});
@@ -392,17 +393,17 @@ $("btnFinish").addEventListener("click", function(){
 /* ===== 完成码 ===== */
 function b64encode(str){ return btoa(unescape(encodeURIComponent(str))); }
 
+/* 紧凑数组编码：去掉重复文本、时间戳、长键名，但保留评分必需的 AI 回复与全部作答。
+   字段顺序与解码页 expandCompact 一一对应；AIT4 前缀不变，解码端自动新旧兼容。 */
 function finish(){
- clearInterval(timerId); const end=Date.now(), dur=Math.floor((end-startTime)/1000);
- /* 紧凑完成码：只存必要字段与提示词文本，AI 回复由解码端按同一规则复现，显著缩短长度 */
- const mini=[4,RULE_VERSION,fullName,studentId,startTime,dur,
-  Math.floor((p2Start-startTime)/1000),Math.floor((end-p2Start)/1000),
-  Math.floor((startTime-surveyStart)/1000),
-  BG_KEYS.map(k=>$(k).value),surveyAns,prompts.map(x=>x.t),judge,
-  [segSel.f_dir,$("f_rate1").value,$("f_maxamt").value,$("f_amt1").value,
-   $("f_maxrate").value,$("f_rate2").value,$("f_amt2").value,$("f_rate3").value],
+ clearInterval(timerId); const end=Date.now();
+ const dur=Math.floor((end-startTime)/1000),p1Sec=Math.floor((p2Start-startTime)/1000),p2Sec=Math.floor((end-p2Start)/1000),svDur=Math.floor((startTime-surveyStart)/1000);
+ const compact=[4,fullName,studentId,Math.floor(startTime/1000),dur,p1Sec,p2Sec,svDur,
+  BG_KEYS.map(k=>$(k).value),surveyAns,prompts.map(p=>p.t),aiReplies,
+  judge.map(x=>x==="正确"?1:x==="错误"?0:-1),
+  [segSel.f_dir,$("f_rate1").value,$("f_maxamt").value,$("f_amt1").value,$("f_maxrate").value,$("f_rate2").value,$("f_amt2").value,$("f_rate3").value],
   $("f_text").value.trim()];
- const code="AIT4S."+b64encode(JSON.stringify(mini));
+ const code="AIT4."+b64encode(JSON.stringify(compact));
  $("pageP2").classList.add("hide"); $("pageDone").classList.remove("hide"); $("codeBox").textContent=code;
  $("syncMsg").textContent="实操用时 "+fmt(dur)+"；未自动上传，请私下提交完成码。";window.scrollTo(0,0);
 }
